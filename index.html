@@ -528,6 +528,11 @@ body { height: auto !important; overflow: visible !important; }
   color:#fff;font:28px Arial,sans-serif;line-height:1.4}
 #player.oculto #pl-topo,#player.oculto #pl-base{opacity:0}
 #player.oculto{cursor:none}
+/* Aviso "clique para assistir": aparece se o vídeo não iniciar sozinho (ex.: dentro do Google Sites) */
+#pl-play{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;
+  background:rgba(229,9,20,.92);color:#fff;font:bold 28px Arial,sans-serif;padding:22px 36px;border-radius:10px;
+  text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+@media (max-width:550px){#pl-play{font-size:20px;padding:16px 22px}}
 
 /* Botão VOLTAR do player (só para quem usa mouse/toque; some junto com o título) */
 #pl-sair{position:absolute;top:22px;right:40px;z-index:5;background:rgba(0,0,0,.55);color:#fff;
@@ -559,6 +564,7 @@ body { height: auto !important; overflow: visible !important; }
     <div id="pl-topo"></div>
     <button type="button" id="pl-sair" tabindex="-1">◄&nbsp; Voltar</button>
     <div id="pl-msg"></div>
+    <div id="pl-play">▶&nbsp; Clique aqui para assistir</div>
     <div id="pl-base">
         <div id="pl-barra"><div id="pl-prog"></div></div>
         <div id="pl-info"><span id="pl-tempo">0:00 / 0:00</span>
@@ -642,6 +648,7 @@ body { height: auto !important; overflow: visible !important; }
     var btnTrailer = document.getElementById('btn-trailer');
     var btnVoltar = document.getElementById('btn-voltar');
     var btnSair = document.getElementById('pl-sair');
+    var elPlay = document.getElementById('pl-play'), timerPlay = null;
 
     var nivel = 0;                       // 0 galeria, 1 tela do filme, 2 player
     var yt = null, pronto = false, pendente = null, ehPlaylist = false;
@@ -816,6 +823,7 @@ body { height: auto !important; overflow: visible !important; }
                 },
                 onStateChange: function (e) {
                     devolverFoco();
+                    if (e.data === 1) { clearTimeout(timerPlay); elPlay.style.display = 'none'; }
                     if (e.data === 0 && !ehPlaylist && nivel === 2) voltar(); // terminou: volta à tela do filme
                 },
                 onError: function () {
@@ -831,6 +839,13 @@ body { height: auto !important; overflow: visible !important; }
         var h3 = filmeAtual.querySelector('h3');
         elTopo.textContent = h3 ? h3.textContent.trim() : '';
         elMsg.style.display = 'none';
+        elPlay.style.display = 'none';
+        clearTimeout(timerPlay);
+        timerPlay = setTimeout(function () {
+            if (nivel !== 2 || elMsg.style.display === 'block') return;
+            var s = pronto ? yt.getPlayerState() : -1;
+            if (s !== 1 && s !== 2 && s !== 3) elPlay.style.display = 'block';   // não iniciou sozinho
+        }, 3000);
         player.style.display = 'block';
         nivel = 2;
         if (!EM_IFRAME) history.pushState({ n: 2 }, '');
