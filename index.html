@@ -494,6 +494,24 @@ body { height: auto !important; overflow: visible !important; }
   background:#333;color:#fff;border:3px solid transparent;border-radius:6px;cursor:pointer;
   outline:none;text-align:left;font-family:Arial,sans-serif}
 .det-btn:focus,.det-btn:hover{background:#e50914;border-color:#fff}
+/* Janelas baixas (ex.: quadro do Google Sites): compacta para os botões caberem na tela */
+#detalhe .cont{overflow-y:auto}
+@media (max-height:760px){
+  #det-capa{height:62vh}
+  #det-tit{font-size:30px;margin:0 0 8px}
+  #det-meta{font-size:16px;margin:0 0 10px}
+  #det-sin{font-size:16px;margin:0 0 14px;max-height:16vh}
+  .det-btn{width:280px;padding:10px 16px;font-size:18px;margin:0 0 8px}
+}
+/* Celulares e janelas estreitas: capa em cima, botões embaixo, com rolagem */
+@media (max-width:700px){
+  #detalhe .cont{flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:18px 5%}
+  #det-capa{height:28vh}
+  #det-txt{margin:14px 0 0;max-width:100%;width:100%}
+  #det-tit{font-size:24px}
+  #det-sin{max-height:none}
+  .det-btn{width:100%;box-sizing:border-box}
+}
 
 /* ---------- PLAYER ---------- */
 #player{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:9999;outline:none}
